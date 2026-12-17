@@ -84,6 +84,7 @@ class MetaDataOverwriteWithTest {
                 Map.of(StandardEntryType.Article, new CitationKeyPattern("[auth][year]", CitationKeyPattern.Category.AUTHOR_RELATED)));
         metaData.setSaveActions(new FieldFormatterCleanupActions(true, List.of()));
         metaData.setFormatting(LintSettings.of(RuleSelector.of("surrounding-whitespace"), RuleMode.CHECK));
+        metaData.setDisabledFormatting(LintSettings.of(RuleSelector.of("repeated-whitespace"), RuleMode.FIX));
         metaData.setMode(BibDatabaseMode.BIBLATEX);
         metaData.setLibraryAbbreviationType(AbbreviationType.DOTLESS);
         metaData.setKeywordSeparator(';');

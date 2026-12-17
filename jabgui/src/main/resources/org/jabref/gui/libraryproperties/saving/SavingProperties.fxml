@@ -8,6 +8,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import org.jabref.gui.commonfxcontrols.FieldFormatterCleanupsPanel?>
 <?import org.jabref.gui.commonfxcontrols.SaveOrderConfigPanel?>
+<?import org.jabref.gui.libraryproperties.saving.FormattingRulesPanel?>
 <fx:root spacing="10.0" type="VBox"
          xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
          fx:controller="org.jabref.gui.libraryproperties.saving.SavingPropertiesView">
@@ -18,8 +19,15 @@
     <Label styleClass="h4,padding-top-12" text="%Save sort order"/>
     <SaveOrderConfigPanel fx:id="saveOrderConfigPanel" />
 
-    <Label styleClass="h4,padding-top-12" text="%Save actions"/>
-    <FieldFormatterCleanupsPanel fx:id="fieldFormatterCleanupsPanel" />
+    <Label styleClass="h4,padding-top-12" text="%Formatting rules"/>
+    <CheckBox fx:id="formattingEnabled" text="%Use formatting rules instead of save actions"
+              onAction="#switchFormatting"/>
+    <FormattingRulesPanel fx:id="formattingRulesPanel" disable="${!formattingEnabled.selected}"/>
+
+    <VBox spacing="10.0" disable="${formattingEnabled.selected}">
+        <Label styleClass="h4,padding-top-12" text="%Save actions"/>
+        <FieldFormatterCleanupsPanel fx:id="fieldFormatterCleanupsPanel" />
+    </VBox>
 
     <Label styleClass="h4,padding-top-12" text="%Journal abbreviation on save"/>
     <HBox spacing="8.0" alignment="CENTER_LEFT">

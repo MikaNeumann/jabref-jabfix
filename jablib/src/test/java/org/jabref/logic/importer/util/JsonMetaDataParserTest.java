@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.jabref.logic.importer.ParseException;
+import org.jabref.model.entry.field.StandardField;
 import org.jabref.model.metadata.LintSettings;
 import org.jabref.model.metadata.MetaData;
 import org.jabref.model.metadata.RuleMode;
@@ -159,6 +160,16 @@ class JsonMetaDataParserTest {
 
         parser.read("{}");
         assertTrue(parser.hasRead());
+    }
+
+    @Test
+    void aDisabledBlockIsReadAsTheDisabledConfiguration() throws ParseException {
+        MetaData metaData = metaDataOf("""
+                {"formatting-disabled": {"mode": "whitespace", "rules": {"title:lower-case": "check"}}}""");
+
+        assertEquals(Optional.of(LintSettings.of(RuleSelector.on(StandardField.TITLE, "lower-case"), RuleMode.CHECK).withMode("whitespace")),
+                metaData.getDisabledFormatting());
+        assertEquals(Optional.empty(), metaData.getFormatting());
     }
 
     private static MetaData metaDataOf(String... comments) throws ParseException {

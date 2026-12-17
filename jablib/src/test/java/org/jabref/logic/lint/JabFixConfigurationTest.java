@@ -229,6 +229,73 @@ class JabFixConfigurationTest {
                         Optional.of(LintSettings.of(RuleSelector.of("surrounding-whitespace"), RuleMode.OFF).withMode(whitespace))));
     }
 
+    @Test
+    void withSaveActionsLaysTheSettingsOverTheSaveActions() {
+        LintSettings settings = JabFixConfiguration.withSaveActions(
+                new FieldFormatterCleanupActions(true, List.of(TITLE_LOWER_CASE, JOURNAL_UPPER_CASE)),
+                LintSettings.of(RuleSelector.on(StandardField.JOURNAL, "upper-case"), RuleMode.CHECK));
+
+        assertEquals(LintSettings.of(RuleSelector.on(StandardField.TITLE, "lower-case"), RuleMode.FIX)
+                                 .and(RuleSelector.on(StandardField.JOURNAL, "upper-case"), RuleMode.CHECK),
+                settings);
+    }
+
+    @Test
+    void withSaveActionsSwitchedOffAddsNothing() {
+        LintSettings settings = LintSettings.of(RuleSelector.of("surrounding-whitespace"), RuleMode.FIX);
+
+        assertEquals(settings, JabFixConfiguration.withSaveActions(new FieldFormatterCleanupActions(false, List.of(TITLE_LOWER_CASE)), settings));
+    }
+
+    /// Only an entry that repairs with a formatter does what a Save Action does.
+    @Test
+    void theEntriesThatRepairWithAFormatterAreHandedBackAsSaveActions() {
+        LintSettings settings = LintSettings.of(RuleSelector.on(StandardField.TITLE, "lower-case"), RuleMode.FIX)
+                                            .and(RuleSelector.on(StandardField.JOURNAL, "upper-case"), RuleMode.CHECK)
+                                            .and(RuleSelector.of("surrounding-whitespace"), RuleMode.FIX)
+                                            .and(RuleSelector.of("upper-case"), RuleMode.FIX);
+
+        assertEquals(List.of(TITLE_LOWER_CASE, new FieldFormatterCleanup(InternalField.INTERNAL_ALL_FIELD, new UpperCaseFormatter())),
+                JabFixConfiguration.saveActionsIn(settings));
+    }
+
+    @Test
+    void withoutSaveActionsKeepsTheModeAndTheOtherEntries() {
+        LintSettings settings = LintSettings.of(RuleSelector.on(StandardField.TITLE, "lower-case"), RuleMode.FIX)
+                                            .and(RuleSelector.on(StandardField.JOURNAL, "upper-case"), RuleMode.CHECK)
+                                            .and(RuleSelector.of("surrounding-whitespace"), RuleMode.FIX)
+                                            .withMode(JabFixMode.WHITESPACE.getKey());
+
+        assertEquals(LintSettings.of(RuleSelector.on(StandardField.JOURNAL, "upper-case"), RuleMode.CHECK)
+                                 .and(RuleSelector.of("surrounding-whitespace"), RuleMode.FIX)
+                                 .withMode(JabFixMode.WHITESPACE.getKey()),
+                JabFixConfiguration.withoutSaveActions(settings));
+    }
+
+    /// Switching JabFix off hands the Save Actions back, and switching it on again moves them in.
+    // [utest->req~jabgui.libraryproperties.formatting-rules-kept-when-disabled~1]
+    @ParameterizedTest
+    @MethodSource
+    void switchingOffAndOnAgainFormatsTheSame(LintSettings settings) {
+        LintSettings switchedBack = JabFixConfiguration.withSaveActions(
+                new FieldFormatterCleanupActions(true, JabFixConfiguration.saveActionsIn(settings)),
+                JabFixConfiguration.withoutSaveActions(settings));
+
+        assertEquals(run(library(Optional.empty(), Optional.of(settings))),
+                run(library(Optional.empty(), Optional.of(switchedBack))));
+    }
+
+    static Stream<LintSettings> switchingOffAndOnAgainFormatsTheSame() {
+        return Stream.of(
+                LintSettings.of(RuleSelector.on(StandardField.TITLE, "lower-case"), RuleMode.FIX)
+                            .and(RuleSelector.of("surrounding-whitespace"), RuleMode.FIX),
+                LintSettings.of(RuleSelector.of("lower-case"), RuleMode.FIX)
+                            .and(RuleSelector.on(StandardField.TITLE, "lower-case"), RuleMode.CHECK),
+                LintSettings.of(RuleSelector.on(StandardField.TITLE, "upper-case"), RuleMode.FIX)
+                            .and(RuleSelector.of("repeated-whitespace"), RuleMode.CHECK)
+                            .withMode(JabFixMode.WHITESPACE.getKey()));
+    }
+
     /// What a run that asks for nothing of its own applies.
     private static Run run(MetaData metaData) {
         RuleSet rules = RuleSet.configuredBy(JabFixConfiguration.applied(metaData, LintSettings.NONE), metaData, FIELD_PREFERENCES);

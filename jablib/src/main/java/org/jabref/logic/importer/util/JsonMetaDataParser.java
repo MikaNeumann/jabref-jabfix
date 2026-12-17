@@ -59,6 +59,8 @@ public class JsonMetaDataParser {
         root.ifPresent(object -> object.properties().forEach(item -> {
             if (MetaData.FORMATTING.equals(item.getKey()) && item.getValue().isObject()) {
                 metaData.setFormatting(formatting(item.getValue()));
+            } else if (MetaData.FORMATTING_DISABLED.equals(item.getKey()) && item.getValue().isObject()) {
+                metaData.setDisabledFormatting(formatting(item.getValue()));
             } else {
                 metaData.putUnknownJsonMetaDataItem(item.getKey(), item.getValue().toString());
             }

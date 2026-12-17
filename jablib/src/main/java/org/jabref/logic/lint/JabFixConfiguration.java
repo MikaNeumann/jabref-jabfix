@@ -1,10 +1,15 @@
 package org.jabref.logic.lint;
 
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.SequencedMap;
 
+import org.jabref.logic.cleanup.FieldFormatterCleanup;
 import org.jabref.logic.cleanup.FieldFormatterCleanupActions;
 import org.jabref.logic.lint.rule.SaveActionIds;
+import org.jabref.model.entry.field.InternalField;
 import org.jabref.model.metadata.LintSettings;
 import org.jabref.model.metadata.MetaData;
 import org.jabref.model.metadata.RuleMode;
@@ -79,16 +84,55 @@ public final class JabFixConfiguration {
         }
     }
 
-    /// The library's Save Actions as entries of a configuration, each repairing on its field.
+    /// `settings` with the Save Actions moved into them, as [#configure] moves a library's: for a
+    /// caller holding the Save Actions apart from a library, such as a dialog editing both.
+    public static LintSettings withSaveActions(FieldFormatterCleanupActions saveActions, LintSettings settings) {
+        return saveActionsOf(saveActions).overriddenBy(settings);
+    }
+
+    /// What switching JabFix off hands back to the Save Actions: each entry that repairs with a Save
+    /// Action formatter, as a Save Action on the field it names, or on every field where it names
+    /// none. [#withSaveActions] moves them in again.
     ///
+    /// An entry that only reports, or that states values, does not do what a Save Action does, so
+    /// it stays with the rest of the settings -- see [#withoutSaveActions].
+    public static List<FieldFormatterCleanup> saveActionsIn(LintSettings settings) {
+        return settings.rules().entrySet().stream()
+                       .flatMap(entry -> asSaveAction(entry).stream())
+                       .toList();
+    }
+
+    /// `settings` without the entries [#saveActionsIn] hands back to the Save Actions.
+    public static LintSettings withoutSaveActions(LintSettings settings) {
+        SequencedMap<RuleSelector, RuleSettings> rest = new LinkedHashMap<>(settings.rules());
+        rest.entrySet().removeIf(entry -> asSaveAction(entry).isPresent());
+        return new LintSettings(settings.mode(), rest, settings.unreadRules(), settings.unreadKeys());
+    }
+
+    private static Optional<FieldFormatterCleanup> asSaveAction(Map.Entry<RuleSelector, RuleSettings> entry) {
+        if ((entry.getValue().mode() != RuleMode.FIX) || !entry.getValue().values().isEmpty()) {
+            return Optional.empty();
+        }
+        return SaveActionIds.formatterFor(entry.getKey().ruleId())
+                            .map(formatter -> new FieldFormatterCleanup(
+                                    entry.getKey().field().orElse(InternalField.INTERNAL_ALL_FIELD), formatter));
+    }
+
+    /// The library's Save Actions as entries of a configuration, each repairing on its field.
+    static LintSettings saveActionsOf(MetaData metaData) {
+        return metaData.getSaveActions()
+                       .map(JabFixConfiguration::saveActionsOf)
+                       .orElse(LintSettings.NONE);
+    }
+
     /// An item switching them off states nothing rather than switching them off, so that it does not
     /// switch off what a mode does on the same fields -- something the item never had a say in.
-    static LintSettings saveActionsOf(MetaData metaData) {
+    private static LintSettings saveActionsOf(FieldFormatterCleanupActions saveActions) {
         SequencedMap<RuleSelector, RuleSettings> stated = new LinkedHashMap<>();
-        metaData.getSaveActions()
-                .filter(FieldFormatterCleanupActions::isEnabled)
-                .ifPresent(item -> item.getConfiguredActions()
-                                       .forEach(saveAction -> stated.put(SaveActionIds.selectorOf(saveAction), new RuleSettings(RuleMode.FIX))));
+        if (saveActions.isEnabled()) {
+            saveActions.getConfiguredActions()
+                       .forEach(saveAction -> stated.put(SaveActionIds.selectorOf(saveAction), new RuleSettings(RuleMode.FIX)));
+        }
         return new LintSettings(stated);
     }
 }

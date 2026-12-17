@@ -92,6 +92,8 @@ public final class MetadataChangeDetailsView extends DatabaseChangeDetailsView {
                     Localization.lang("Save sort order");
             case FORMATTING ->
                     Localization.lang("Formatting rules");
+            case DISABLED_FORMATTING ->
+                    Localization.lang("Disabled formatting rules");
             case KEY_PATTERNS ->
                     Localization.lang("Key patterns");
             case USER_FILE_DIRECTORY ->

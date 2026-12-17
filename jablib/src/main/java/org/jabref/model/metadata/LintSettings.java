@@ -63,6 +63,11 @@ public record LintSettings(Optional<String> mode,
         return new LintSettings(Optional.of(modeKey), rules, unreadRules, unreadKeys);
     }
 
+    /// The same settings, laid over no mode.
+    public LintSettings withoutMode() {
+        return new LintSettings(Optional.empty(), rules, unreadRules, unreadKeys);
+    }
+
     /// The same settings, plus that selector with a mode alone.
     public LintSettings and(RuleSelector selector, RuleMode mode) {
         return and(selector, new RuleSettings(mode));
@@ -74,6 +79,13 @@ public record LintSettings(Optional<String> mode,
         SequencedMap<RuleSelector, RuleSettings> extended = new LinkedHashMap<>(rules);
         extended.put(selector, ruleSettings);
         return new LintSettings(mode, extended, unreadRules, unreadKeys);
+    }
+
+    /// The same settings, without that selector. A rule its mode runs goes on running.
+    public LintSettings without(RuleSelector selector) {
+        SequencedMap<RuleSelector, RuleSettings> reduced = new LinkedHashMap<>(rules);
+        reduced.remove(selector);
+        return new LintSettings(mode, reduced, unreadRules, unreadKeys);
     }
 
     /// These settings with `other` laid over them, which is how the more specific layer of a

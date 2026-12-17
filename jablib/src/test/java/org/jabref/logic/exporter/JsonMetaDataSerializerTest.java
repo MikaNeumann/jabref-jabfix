@@ -130,6 +130,27 @@ class JsonMetaDataSerializerTest {
                 }"""), JsonMetaDataSerializer.serialize(metaData));
     }
 
+    @Test
+    void aDisabledBlockIsWrittenAfterTheFormattingBlock() {
+        MetaData metaData = new MetaData();
+        metaData.setDisabledFormatting(LintSettings.of(RuleSelector.of("repeated-whitespace"), RuleMode.CHECK));
+        metaData.setFormatting(LintSettings.of(RuleSelector.of("surrounding-whitespace"), RuleMode.FIX));
+
+        assertEquals(Optional.of("""
+                {
+                  "formatting" : {
+                    "rules" : {
+                      "surrounding-whitespace" : "fix"
+                    }
+                  },
+                  "formatting-disabled" : {
+                    "rules" : {
+                      "repeated-whitespace" : "check"
+                    }
+                  }
+                }"""), JsonMetaDataSerializer.serialize(metaData));
+    }
+
     /// The comment holding the object ends where its braces balance, so none may stand in a string.
     @Test
     void aBraceInsideAStringIsEscaped() {

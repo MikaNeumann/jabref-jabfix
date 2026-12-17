@@ -106,6 +106,18 @@ The configuration is the `formatting` block of the library's embedded JSON metad
 Whatever this JabRef cannot read in the block is written back unchanged.
 [ADR-0087](../decisions/0087-per-rule-modes-in-the-formatting-configuration.md) describes the format and why it was chosen.
 
+A library that switches formatting off keeps its configuration as the `formatting-disabled` block, which nothing applies (`MetaData#getDisabledFormatting`).
+JSON has no comments, and the presence of `formatting` is what switches JabFix on, so the block moves aside instead of being commented out.
+
+## Library properties
+
+The "Saving" tab of the library properties edits the configuration (`FormattingRulesPanel`).
+Its checkbox switches the rules on in place of the Save Actions, which are greyed out while the rules are on.
+Switching the rules on moves the Save Actions into them (`JabFixConfiguration#withSaveActions`), as configuring a library does.
+Switching them off hands the entries that repair with a Save Action formatter back to the Save Actions (`JabFixConfiguration#saveActionsIn`) and keeps the rest as the `formatting-disabled` block, from which switching them on again restores them.
+The panel edits the mode and how far each rule goes on which field.
+It shows the values a rule takes but does not edit them, and it keeps what this JabFix cannot read.
+
 ## Switching rules off for one entry
 
 A comment directly above an entry switches rules off for that entry:
@@ -171,5 +183,5 @@ Open work:
 - library-level rules: `Rule#scan` sees one entry, so `entry-brackets` leaves `@String` and `@Preamble` as they were read, and the writer encloses those it writes anew in braces, whichever bracket the rule is configured with,
 - context for rules (file directories, abbreviation list, key patterns), which citation key generation and journal abbreviation need before they can become rules,
 - rule values other than strings,
-- GUI support: nothing in the GUI edits the configuration or shows what a `check` rule reports, editing the Save Actions in Library Properties writes a `saveActions` item back into a migrated library, and a shared database does not synchronize the configuration,
+- GUI support: nothing in the GUI shows what a `check` rule reports or edits the values a rule takes, and a shared database does not synchronize the configuration,
 - not writing metadata that JabRef only inferred, such as the database type, which changes libraries that are otherwise clean.

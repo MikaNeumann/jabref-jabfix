@@ -58,6 +58,8 @@ public class JsonMetaDataSerializer {
         // Even an empty block: it says the library is configured, and that nothing is enabled.
         metaData.getFormatting()
                 .ifPresent(settings -> root.set(MetaData.FORMATTING, formatting(settings)));
+        metaData.getDisabledFormatting()
+                .ifPresent(settings -> root.set(MetaData.FORMATTING_DISABLED, formatting(settings)));
 
         // Whatever a newer JabRef wrote goes back as it came. That includes a `formatting` this
         // JabRef could not read as a block, unless the library has since been given one it can.
@@ -69,7 +71,8 @@ public class JsonMetaDataSerializer {
         return Optional.of(WRITER.writeValueAsString(root));
     }
 
-    /// What the library asks JabFix to do, as the `formatting` block.
+    /// What the library asks JabFix to do, as the `formatting` block, or what it asked before it
+    /// switched JabFix off, as the `formatting-disabled` one.
     ///
     /// The mode comes first. Of the rules, the modes this JabFix read are written first, in the
     /// order it read them, and what it could not read follows. A configuration somebody edited by

@@ -67,6 +67,11 @@ public class MetaData {
     /// The mode of a rule whose entry opens into an object, where it stands beside the values the
     /// rule takes.
     public static final String FORMATTING_RULE_MODE = "mode";
+
+    /// A `formatting` block the library has switched off, kept under a key of its own so that
+    /// switching it on again brings it back as it was. JSON has no comments to comment it out with,
+    /// and the block's presence is what switches JabFix on, so it moves aside instead.
+    public static final String FORMATTING_DISABLED = "formatting-disabled";
     public static final String LIBRARY_ABBREVIATION_TYPE = "libraryAbbreviationType";
     public static final String KEYWORD_SEPARATOR = "keywordSeparator";
     public static final String PREFIX_KEYPATTERN = "keypattern_";
@@ -108,6 +113,7 @@ public class MetaData {
     @Nullable private String defaultCiteKeyPattern;
     @Nullable private FieldFormatterCleanupActions saveActions;
     @Nullable private LintSettings formatting;
+    @Nullable private LintSettings disabledFormatting;
     @Nullable private BibDatabaseMode mode;
     @Nullable private AbbreviationType libraryAbbreviationType;
     @Nullable private Character keywordSeparator;
@@ -325,6 +331,17 @@ public class MetaData {
         postChange();
     }
 
+    /// The configuration the library has switched off, if any. Nothing applies it: a library that
+    /// carries only this is saved as one without a configuration is.
+    public Optional<LintSettings> getDisabledFormatting() {
+        return Optional.ofNullable(disabledFormatting);
+    }
+
+    public void setDisabledFormatting(@NonNull LintSettings disabledFormatting) {
+        this.disabledFormatting = disabledFormatting;
+        postChange();
+    }
+
     public Optional<BibDatabaseMode> getMode() {
         return Optional.ofNullable(mode);
     }
@@ -486,6 +503,11 @@ public class MetaData {
         postChange();
     }
 
+    public void clearDisabledFormatting() {
+        disabledFormatting = null;
+        postChange();
+    }
+
     public void clearSaveOrder() {
         saveOrder = null;
         postChange();
@@ -531,6 +553,7 @@ public class MetaData {
         defaultCiteKeyPattern = other.defaultCiteKeyPattern;
         saveActions = other.saveActions;
         formatting = other.formatting;
+        disabledFormatting = other.disabledFormatting;
         mode = other.mode;
         libraryAbbreviationType = other.libraryAbbreviationType;
         keywordSeparator = other.keywordSeparator;
@@ -666,6 +689,7 @@ public class MetaData {
                 && Objects.equals(defaultCiteKeyPattern, that.defaultCiteKeyPattern)
                 && Objects.equals(saveActions, that.saveActions)
                 && Objects.equals(formatting, that.formatting)
+                && Objects.equals(disabledFormatting, that.disabledFormatting)
                 && (mode == that.mode)
                 && (libraryAbbreviationType == that.libraryAbbreviationType)
                 && Objects.equals(keywordSeparator, that.keywordSeparator)
@@ -682,12 +706,12 @@ public class MetaData {
     @Override
     public int hashCode() {
         return Objects.hash(isProtected, groupsRoot.getValue(), encoding, encodingExplicitlySupplied, saveOrder, citeKeyPatterns, userFileDirectory,
-                latexFileDirectory, defaultCiteKeyPattern, saveActions, formatting, mode, keywordSeparator, librarySpecificFileDirectory, contentSelectors, versionDBStructure, aiLibraryId, skippedMigrations, gitAutoPull, gitAutoCommit, gitAutoPush);
+                latexFileDirectory, defaultCiteKeyPattern, saveActions, formatting, disabledFormatting, mode, keywordSeparator, librarySpecificFileDirectory, contentSelectors, versionDBStructure, aiLibraryId, skippedMigrations, gitAutoPull, gitAutoCommit, gitAutoPush);
     }
 
     @Override
     public String toString() {
-        return "MetaData [citeKeyPatterns=" + citeKeyPatterns + ", userFileDirectory=" + userFileDirectory + ", laTexFileDirectory=" + latexFileDirectory + ", groupsRoot=" + groupsRoot + ", encoding=" + encoding + ", saveOrderConfig=" + saveOrder + ", defaultCiteKeyPattern=" + defaultCiteKeyPattern + ", saveActions=" + saveActions + ", formatting=" + formatting + ", mode=" + mode + ", keywordSeparator=" + keywordSeparator + ", isProtected=" + isProtected + ", librarySpecificFileDirectory=" + librarySpecificFileDirectory + ", contentSelectors=" + contentSelectors + ", encodingExplicitlySupplied=" + encodingExplicitlySupplied + ", VersionDBStructure=" + versionDBStructure + ", aiLibraryId=" + aiLibraryId + ", skippedMigrations=" + skippedMigrations + ", gitAutoPull=" + gitAutoPull + ", gitAutoCommit=" + gitAutoCommit + ", gitAutoPush=" + gitAutoPush + "]";
+        return "MetaData [citeKeyPatterns=" + citeKeyPatterns + ", userFileDirectory=" + userFileDirectory + ", laTexFileDirectory=" + latexFileDirectory + ", groupsRoot=" + groupsRoot + ", encoding=" + encoding + ", saveOrderConfig=" + saveOrder + ", defaultCiteKeyPattern=" + defaultCiteKeyPattern + ", saveActions=" + saveActions + ", formatting=" + formatting + ", disabledFormatting=" + disabledFormatting + ", mode=" + mode + ", keywordSeparator=" + keywordSeparator + ", isProtected=" + isProtected + ", librarySpecificFileDirectory=" + librarySpecificFileDirectory + ", contentSelectors=" + contentSelectors + ", encodingExplicitlySupplied=" + encodingExplicitlySupplied + ", VersionDBStructure=" + versionDBStructure + ", aiLibraryId=" + aiLibraryId + ", skippedMigrations=" + skippedMigrations + ", gitAutoPull=" + gitAutoPull + ", gitAutoCommit=" + gitAutoCommit + ", gitAutoPush=" + gitAutoPush + "]";
     }
 
     public Optional<Path> getBlgFilePath(String user) {

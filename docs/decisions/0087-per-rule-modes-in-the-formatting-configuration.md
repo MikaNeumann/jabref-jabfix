@@ -112,7 +112,7 @@ That leaves the writer with braces where the rule does not run, because it is sw
 * Good, because the block reads as the answer to "what does this library have done to it?", which is the question rules-off-by-default makes the reader ask.
 * Good, because the shape is the one ESLint and markdownlint use, so it needs little explanation and no new vocabulary.
 * Bad, because one key holds either a string or an object, so the parser and any JSON schema carry a union type.
-* Bad, because switching formatting off while keeping the configuration means removing the block or its rules: there is no flag to flip, which a library that wants to stop formatting temporarily would have liked.
+* Neutral, because switching formatting off while keeping the configuration needs a place of its own: there is no flag to flip, so the block moves aside, under `formatting-disabled`, where nothing applies it.
 * Neutral, because "everything" is not said by listing rules but by naming a mode — see below.
 
 ### Confirmation

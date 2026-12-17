@@ -116,6 +116,24 @@ Otherwise, entries are written in braces, as before.
 
 Needs: impl, utest
 
+## User can configure formatting rules in the library properties
+`feat~jabgui.libraryproperties.formatting-rules~1`
+
+The "Saving" tab of the library properties switches formatting rules on in place of the save actions, which are then greyed out.
+The user picks a mode and states, per rule and optionally per field, whether it is off, checks, or fixes.
+Switching the rules on moves the library's save actions into them.
+The values a rule takes, such as the bracket of `entry-brackets`, are shown but not edited.
+
+Needs: impl, utest
+
+## Formatting rules switched off must be kept for switching them on again
+`req~jabgui.libraryproperties.formatting-rules-kept-when-disabled~1`
+
+Switching the rules off hands those that repair with a save action formatter back to the save actions.
+The mode and the other rules are kept under `formatting-disabled` in the library's JSON metadata, where nothing applies them, and switching the rules on again restores them.
+
+Needs: impl, utest
+
 ## Library cleanup must normalize keyword delimiters using library separator
 `req~save.keywords.normalize-delimiters~1`
 

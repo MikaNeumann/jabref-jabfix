@@ -21,6 +21,8 @@ public class SavingPropertiesView extends AbstractPropertiesTabView<SavingProper
 
     @FXML private CheckBox protect;
     @FXML private SaveOrderConfigPanel saveOrderConfigPanel;
+    @FXML private CheckBox formattingEnabled;
+    @FXML private FormattingRulesPanel formattingRulesPanel;
     @FXML private FieldFormatterCleanupsPanel fieldFormatterCleanupsPanel;
     @FXML private ComboBox<AbbreviationType> journalAbbreviationOnSave;
 
@@ -48,6 +50,9 @@ public class SavingPropertiesView extends AbstractPropertiesTabView<SavingProper
         saveOrderConfigPanel.saveInSpecifiedOrderProperty().bindBidirectional(viewModel.saveInSpecifiedOrderProperty());
         saveOrderConfigPanel.sortableFieldsProperty().bind(viewModel.sortableFieldsProperty());
         saveOrderConfigPanel.sortCriteriaProperty().bindBidirectional(viewModel.sortCriteriaProperty());
+
+        formattingEnabled.selectedProperty().bindBidirectional(viewModel.formattingEnabledProperty());
+        formattingRulesPanel.settingsProperty().bindBidirectional(viewModel.formattingProperty());
 
         fieldFormatterCleanupsPanel.cleanupsDisableProperty().bindBidirectional(viewModel.cleanupsDisableProperty());
         fieldFormatterCleanupsPanel.cleanupsProperty().bindBidirectional(viewModel.cleanupsProperty());
@@ -79,5 +84,10 @@ public class SavingPropertiesView extends AbstractPropertiesTabView<SavingProper
             }
         });
         journalAbbreviationOnSave.valueProperty().bindBidirectional(viewModel.journalAbbreviationOnSaveProperty());
+    }
+
+    @FXML
+    private void switchFormatting() {
+        viewModel.switchFormatting();
     }
 }

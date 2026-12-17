@@ -18,10 +18,12 @@ import org.jabref.gui.libraryproperties.PropertiesTabViewModel;
 import org.jabref.logic.cleanup.FieldFormatterCleanup;
 import org.jabref.logic.cleanup.FieldFormatterCleanupActions;
 import org.jabref.logic.journals.AbbreviationType;
+import org.jabref.logic.lint.JabFixConfiguration;
 import org.jabref.model.entry.field.Field;
 import org.jabref.model.entry.field.FieldFactory;
 import org.jabref.model.entry.field.InternalField;
 import org.jabref.model.entry.field.StandardField;
+import org.jabref.model.metadata.LintSettings;
 import org.jabref.model.metadata.MetaData;
 import org.jabref.model.metadata.SaveOrder;
 
@@ -44,6 +46,10 @@ public class SavingPropertiesViewModel implements PropertiesTabViewModel {
     private final BooleanProperty saveInSpecifiedOrderProperty = new SimpleBooleanProperty();
     private final ListProperty<Field> sortableFieldsProperty = new SimpleListProperty<>(FXCollections.observableArrayList());
     private final ListProperty<SortCriterionViewModel> sortCriteriaProperty = new SimpleListProperty<>(FXCollections.observableArrayList(new ArrayList<>()));
+
+    // FormattingRulesPanel
+    private final BooleanProperty formattingEnabledProperty = new SimpleBooleanProperty();
+    private final ObjectProperty<LintSettings> formattingProperty = new SimpleObjectProperty<>(LintSettings.NONE);
 
     // FieldFormatterCleanupsPanel
     private final BooleanProperty cleanupsDisableProperty = new SimpleBooleanProperty();
@@ -103,6 +109,21 @@ public class SavingPropertiesViewModel implements PropertiesTabViewModel {
             cleanupsProperty.setValue(FXCollections.observableArrayList(defaultSaveActions.getConfiguredActions()));
         });
 
+        // FormattingRulesPanel, included via <?import ...> in FXML
+
+        metaData.getFormatting().ifPresentOrElse(formatting -> {
+            formattingEnabledProperty.setValue(true);
+            // Save Actions an older JabRef wrote beside the configuration apply beneath it, so they
+            // are shown among its rules, where they move when the dialog is stored.
+            formattingProperty.setValue(saveActions.map(item -> JabFixConfiguration.withSaveActions(item, formatting))
+                                                   .orElse(formatting));
+            cleanupsDisableProperty.setValue(true);
+            cleanupsProperty.setValue(FXCollections.observableArrayList());
+        }, () -> {
+            formattingEnabledProperty.setValue(false);
+            formattingProperty.setValue(metaData.getDisabledFormatting().orElse(LintSettings.NONE));
+        });
+
         journalAbbreviationOnSaveProperty.setValue(metaData.getLibraryAbbreviationType().orElse(null));
     }
 
@@ -126,6 +147,23 @@ public class SavingPropertiesViewModel implements PropertiesTabViewModel {
                 metaData.clearSaveActions();
             } else {
                 metaData.setSaveActions(fieldFormatterCleanupActions);
+            }
+        }
+
+        if (formattingEnabledProperty.getValue()) {
+            // A configuration switched off beside the one that is on was not shown, so it stays.
+            if (metaData.getFormatting().isEmpty()) {
+                metaData.clearDisabledFormatting();
+            }
+            metaData.setFormatting(formattingProperty.getValue());
+            // Moved into the configuration, see switchFormatting
+            metaData.clearSaveActions();
+        } else {
+            metaData.clearFormatting();
+            if (formattingProperty.getValue().isEmpty()) {
+                metaData.clearDisabledFormatting();
+            } else {
+                metaData.setDisabledFormatting(formattingProperty.getValue());
             }
         }
 
@@ -177,6 +215,37 @@ public class SavingPropertiesViewModel implements PropertiesTabViewModel {
 
     public ListProperty<SortCriterionViewModel> sortCriteriaProperty() {
         return sortCriteriaProperty;
+    }
+
+    // FormattingRulesPanel
+
+    // [impl->feat~jabgui.libraryproperties.formatting-rules~1]
+    // [impl->req~jabgui.libraryproperties.formatting-rules-kept-when-disabled~1]
+    /// Moves the Save Actions into the formatting rules when these are switched on, and the rules
+    /// that are Save Actions back out when they are switched off, so that the dialog shows what the
+    /// library will do. What else the rules say is kept while they are off, for switching them on
+    /// again.
+    public void switchFormatting() {
+        LintSettings formatting = formattingProperty.getValue();
+        if (formattingEnabledProperty.getValue()) {
+            FieldFormatterCleanupActions saveActions = new FieldFormatterCleanupActions(!cleanupsDisableProperty.getValue(), List.copyOf(cleanupsProperty));
+            formattingProperty.setValue(JabFixConfiguration.withSaveActions(saveActions, formatting));
+            cleanupsDisableProperty.setValue(true);
+            cleanupsProperty.setValue(FXCollections.observableArrayList());
+        } else {
+            List<FieldFormatterCleanup> movedBack = JabFixConfiguration.saveActionsIn(formatting);
+            formattingProperty.setValue(JabFixConfiguration.withoutSaveActions(formatting));
+            cleanupsDisableProperty.setValue(movedBack.isEmpty());
+            cleanupsProperty.setValue(FXCollections.observableArrayList(movedBack));
+        }
+    }
+
+    public BooleanProperty formattingEnabledProperty() {
+        return formattingEnabledProperty;
+    }
+
+    public ObjectProperty<LintSettings> formattingProperty() {
+        return formattingProperty;
     }
 
     // FieldFormatterCleanupsPanel

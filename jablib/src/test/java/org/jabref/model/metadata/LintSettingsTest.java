@@ -241,6 +241,33 @@ class LintSettingsTest {
         assertEquals(RuleMode.CHECK, settings.modeOf("entry-brackets", Optional.empty()));
     }
 
+    @Test
+    void removingASelectorKeepsTheOthersInTheirOrder() {
+        LintSettings settings = LintSettings.of(RuleSelector.of("lower-case"), RuleMode.FIX)
+                                            .and(RuleSelector.of("surrounding-whitespace"), RuleMode.CHECK)
+                                            .and(RuleSelector.on(StandardField.TITLE, "lower-case"), RuleMode.CHECK);
+
+        assertEquals(LintSettings.of(RuleSelector.of("lower-case"), RuleMode.FIX)
+                                 .and(RuleSelector.on(StandardField.TITLE, "lower-case"), RuleMode.CHECK),
+                settings.without(RuleSelector.of("surrounding-whitespace")));
+    }
+
+    @Test
+    void removingASelectorKeepsTheModeAndWhatCouldNotBeRead() {
+        SequencedMap<String, String> unreadRules = new LinkedHashMap<>(Map.of("rule-of-a-newer-jabfix", "\"fix\""));
+        LintSettings settings = new LintSettings(Optional.of("whitespace"), new LinkedHashMap<>(Map.of(RuleSelector.of("lower-case"), new RuleSettings(RuleMode.FIX))), unreadRules, new LinkedHashMap<>());
+
+        assertEquals(new LintSettings(Optional.of("whitespace"), new LinkedHashMap<>(), unreadRules, new LinkedHashMap<>()),
+                settings.without(RuleSelector.of("lower-case")));
+    }
+
+    @Test
+    void withoutModeKeepsTheRules() {
+        LintSettings rules = LintSettings.of(RuleSelector.of("lower-case"), RuleMode.FIX);
+
+        assertEquals(rules, rules.withMode("whitespace").withoutMode());
+    }
+
     private static SequencedMap<String, String> inParentheses() {
         return new LinkedHashMap<>(Map.of("bracket", "parentheses"));
     }

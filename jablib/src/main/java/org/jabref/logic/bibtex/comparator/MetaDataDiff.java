@@ -18,6 +18,7 @@ public class MetaDataDiff {
     public enum DifferenceType {
         CONTENT_SELECTOR,
         DEFAULT_KEY_PATTERN,
+        DISABLED_FORMATTING,
         ENCODING,
         FORMATTING,
         LIBRARY_SPECIFIC_FILE_DIRECTORY,
@@ -114,6 +115,7 @@ public class MetaDataDiff {
         addToListIfDiff(changes, DifferenceType.LIBRARY_SPECIFIC_FILE_DIRECTORY, originalMetaData.getLibrarySpecificFileDirectory(), newMetaData.getLibrarySpecificFileDirectory());
         addToListIfDiff(changes, DifferenceType.CONTENT_SELECTOR, originalMetaData.getContentSelectors(), newMetaData.getContentSelectors());
         addToListIfDiff(changes, DifferenceType.FORMATTING, originalMetaData.getFormatting(), newMetaData.getFormatting());
+        addToListIfDiff(changes, DifferenceType.DISABLED_FORMATTING, originalMetaData.getDisabledFormatting(), newMetaData.getDisabledFormatting());
         return changes;
     }
 
